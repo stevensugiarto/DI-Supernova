@@ -17,3 +17,5 @@ target_sources(DISupernova PRIVATE Source/Plugin.cpp)
 target_compile_definitions(DISupernova PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(DISupernova PRIVATE juce::juce_audio_utils juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags)
+juce_add_binary_data(Assets SOURCES Assets/pedal.png)
+target_link_libraries(DISupernova PRIVATE Assets)
