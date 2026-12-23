@@ -43,8 +43,8 @@ struct Painted : juce::Button {
 
 struct Panel : juce::Component, juce::Timer {
     Supernova& p; Look look; juce::Image art;
-    juce::Slider fuzz, blend, gate, output;
-    Painted destroy, foot, prev, next;
+    juce::Slider grind, blend, gate, output;
+    Painted chaos, foot, prev, next;
     using SA = juce::AudioProcessorValueTreeState::SliderAttachment;
     using BA = juce::AudioProcessorValueTreeState::ButtonAttachment;
     std::unique_ptr<SA> a1, a2, a3, a4; std::unique_ptr<BA> a5, a6;
@@ -57,15 +57,15 @@ struct Panel : juce::Component, juce::Timer {
             k.setPopupDisplayEnabled(true, false, this);
             k.setLookAndFeel(&look); k.setBounds(r); addAndMakeVisible(k);
         };
-        knob(fuzz, { 155, 215, 82, 82 }); knob(blend, { 293, 215, 82, 82 });
+        knob(grind, { 155, 215, 82, 82 }); knob(blend, { 293, 215, 82, 82 });
         knob(gate, { 224, 300, 82, 82 }); knob(output, { 418, 590, 92, 92 });
         output.setName("output");
-        a1 = std::make_unique<SA>(p.state, "fuzz", fuzz);   a2 = std::make_unique<SA>(p.state, "blend", blend);
+        a1 = std::make_unique<SA>(p.state, "grind", grind);   a2 = std::make_unique<SA>(p.state, "blend", blend);
         a3 = std::make_unique<SA>(p.state, "gate", gate);   a4 = std::make_unique<SA>(p.state, "output", output);
-        for (auto* k : { &fuzz, &blend, &gate, &output })
+        for (auto* k : { &grind, &blend, &gate, &output })
             k->setNumDecimalPlacesToDisplay(0);
 
-        destroy.draw = [](G& g, bool on) {
+        chaos.draw = [](G& g, bool on) {
             metal(g, { 7, 17, 26, 26 });
             g.setColour(Colour(0xffd8d8de));
             g.drawLine(20, 30, 20, on ? 48.0f : 12.0f, 7);
@@ -74,17 +74,17 @@ struct Panel : juce::Component, juce::Timer {
         foot.draw = [](G& g, bool) { metal(g, { 2, 2, 62, 62 }); metal(g, { 58, 58, -50, -50 }); };
         prev.draw = [](G& g, bool) { text(g, "<", 0, 0, 40, 36, 20); };
         next.draw = [](G& g, bool) { text(g, ">", 0, 0, 40, 36, 20); };
-        destroy.setClickingTogglesState(true); foot.setClickingTogglesState(true);
-        destroy.setBounds(245, 205, 40, 60); foot.setBounds(232, 555, 66, 66);
+        chaos.setClickingTogglesState(true); foot.setClickingTogglesState(true);
+        chaos.setBounds(245, 205, 40, 60); foot.setBounds(232, 555, 66, 66);
         prev.setBounds(105, 712, 40, 36); next.setBounds(385, 712, 40, 36);
-        for (auto* b : { &destroy, &foot, &prev, &next }) addAndMakeVisible(b);
-        a5 = std::make_unique<BA>(p.state, "destroy", destroy);
+        for (auto* b : { &chaos, &foot, &prev, &next }) addAndMakeVisible(b);
+        a5 = std::make_unique<BA>(p.state, "chaos", chaos);
         a6 = std::make_unique<BA>(p.state, "bypass", foot);
         prev.onClick = [this] { p.loadPreset(p.preset - 1); repaint(); };
         next.onClick = [this] { p.loadPreset(p.preset + 1); repaint(); };
         makeArt(); startTimerHz(15);
     }
-    ~Panel() override { for (auto* k : { &fuzz, &blend, &gate, &output }) k->setLookAndFeel(nullptr); }
+    ~Panel() override { for (auto* k : { &grind, &blend, &gate, &output }) k->setLookAndFeel(nullptr); }
     void timerCallback() override { repaint(); }
 
     void makeArt() {
@@ -136,8 +136,8 @@ struct Panel : juce::Component, juce::Timer {
         text(g, "CrownDSP", 195, 30, 190, 34, 32);
         for (int d : { 4, 2 }) text(g, "DI SUPERNOVA", 0, 108 + d, 530, 46, 44, Colour(0x55a86bff));
         text(g, "DI SUPERNOVA", 0, 108, 530, 46, 44);
-        text(g, "FUZZ", 155, 296, 82, 18, 14); text(g, "BLEND", 293, 296, 82, 18, 14);
-        text(g, "DESTROY", 225, 268, 80, 18, 13); text(g, "GATE", 224, 381, 82, 18, 14);
+        text(g, "GRIND", 155, 296, 82, 18, 14); text(g, "BLEND", 293, 296, 82, 18, 14);
+        text(g, "CHAOS", 225, 268, 80, 18, 13); text(g, "GATE", 224, 381, 82, 18, 14);
         text(g, "OUTPUT", 418, 570, 92, 18, 14);
         {
             G::ScopedSaveState save(g);
