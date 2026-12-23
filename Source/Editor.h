@@ -1,6 +1,6 @@
 #pragma once
 #include "Plugin.h"
-using juce::Colour; using juce::Colours; using G = juce::Graphics;
+using juce::Colour; namespace Colours = juce::Colours; using G = juce::Graphics;
 
 inline void text(G& g, const juce::String& s, int x, int y, int w, int h, float size, Colour c = Colours::white) {
     g.setColour(c); g.setFont(juce::FontOptions(size, juce::Font::bold));
