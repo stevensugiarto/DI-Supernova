@@ -1,5 +1,6 @@
 #pragma once
 #include "Plugin.h"
+#include "BinaryData.h"
 using juce::Colour; namespace Colours = juce::Colours; using G = juce::Graphics;
 
 inline void text(G& g, const juce::String& s, int x, int y, int w, int h, float size, Colour c = Colours::white) {
@@ -82,47 +83,8 @@ struct Panel : juce::Component, juce::Timer {
         a6 = std::make_unique<BA>(p.state, "bypass", foot);
         prev.onClick = [this] { p.loadPreset(p.preset - 1); repaint(); };
         next.onClick = [this] { p.loadPreset(p.preset + 1); repaint(); };
-        makeArt(); startTimerHz(15);
-    }
-    ~Panel() override { for (auto* k : { &grind, &blend, &gate, &output }) k->setLookAndFeel(nullptr); }
-    void timerCallback() override { repaint(); }
-
-    void makeArt() {
-        art = juce::Image(juce::Image::ARGB, 1060, 1540, true);
-        G g(art); g.addTransform(juce::AffineTransform::scale(2));
-        juce::Random r(42);
-        g.setGradientFill({ Colour(0xff252a33), 0, 0, Colour(0xff090a0e), 530, 770, false }); g.fillAll();
-        g.setColour(Colour(0xff454c59));
-        for (int y : { 90, 165, 690 }) g.fillRect(0, y, 530, 3);
-        for (auto pt : { juce::Point<float>(16, 16), { 490, 16 }, { 16, 730 }, { 490, 730 } }) {
-            metal(g, { pt.x, pt.y, 24, 24 });
-            g.setColour(Colour(0xff22232a));
-            g.fillRect(pt.x + 10, pt.y + 5, 4.0f, 14.0f); g.fillRect(pt.x + 5, pt.y + 10, 14.0f, 4.0f);
-        }
-        juce::Path body; body.addRoundedRectangle(140, 190, 250, 500, 14);
-        g.saveState(); g.reduceClipRegion(body);
-        g.fillAll(Colour(0xff07051a));
-        auto glow = [&](float x, float y, float rad, Colour c) {
-            g.setGradientFill({ c, x, y, c.withAlpha(0.0f), x + rad, y, true });
-            g.fillEllipse(x - rad, y - rad, rad * 2, rad * 2);
-        };
-        for (int i = 0; i < 70; ++i) {
-            const Colour c = i % 3 == 0 ? Colour(0xffff7a1a) : i % 3 == 1 ? Colour(0xffe0249a) : Colour(0xff6a2bd9);
-            glow(140 + r.nextFloat() * 250, 690 - r.nextFloat() * r.nextFloat() * 320, 20 + r.nextFloat() * 50, c.withAlpha(0.4f));
-        }
-        for (int i = 0; i < 26; ++i) {   // semburan seperti api
-            const float x = 140 + r.nextFloat() * 250, top = 340 + r.nextFloat() * 220;
-            juce::Path f; f.startNewSubPath(x - 14, 700);
-            f.quadraticTo(x - 20, (top + 700) / 2, x + r.nextFloat() * 30 - 15, top);
-            f.quadraticTo(x + 20, (top + 700) / 2, x + 14, 700);
-            g.setColour((i % 2 ? Colour(0xffff8a2a) : Colour(0xffd936b0)).withAlpha(0.28f)); g.fillPath(f);
-        }
-        for (int i = 0; i < 220; ++i) {
-            const float d = 0.6f + r.nextFloat() * 1.6f;
-            g.setColour(Colours::white.withAlpha(0.3f + r.nextFloat() * 0.6f));
-            g.fillEllipse(140 + r.nextFloat() * 250, 190 + r.nextFloat() * 500, d, d);
-        }
-        glow(265, 560, 110, Colour(0x99fff0d0));
+      auto img = juce::ImageCache::getFromMemory(BinaryData::pedal_png, BinaryData::pedal_pngSize);
+g.drawImage(img, juce::Rectangle<float>(140, 190, 250, 500));
         g.restoreState();
         g.setColour(Colour(0xffb9bdd0)); g.strokePath(body, juce::PathStrokeType(2));
     }
